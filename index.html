@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>Matrix Inverse — Gauss-Jordan Method</title>
+<title>Homogeneous Systems — Gauss Elimination Method</title>
 <style>
   :root{
-    --bg:#0a1612; --panel:#0f1e1a; --ink:#e8fff5; --muted:#b3d9c8;
-    --accent:#34d399; --ok:#10b981; --warn:#fbbf24; --danger:#ef4444;
-    --grid:#1a2923; --pivot:#059669; --focus:#6ee7b7; --identity:#10b981; --augment:#3b82f6;
+    --bg:#1a1108; --panel:#221a10; --ink:#fff8e8; --muted:#e5d5b8;
+    --accent:#fb923c; --ok:#22c55e; --warn:#fbbf24; --danger:#ef4444;
+    --grid:#2a2318; --pivot:#f97316; --focus:#fdba74; --free:#fbbf24; --zero:#94a3b8;
     --overlay:#00000090;
   }
   
@@ -18,48 +18,48 @@
   body{
     font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,"Helvetica Neue",Arial,"Noto Sans";
     color:var(--ink); 
-    background: radial-gradient(1200px 700px at 15% -10%, #0f3d2f 0%, #0a1612 60%) fixed;
+    background: radial-gradient(1200px 700px at 15% -10%, #3d2610 0%, #1a1108 60%) fixed;
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
   .howto-anchor{position:fixed; top:10px; right:10px; z-index:1001}
   .howto-btn{
-    background:#0f3d2f; border:1px solid #1a5c45; color:var(--ink);
+    background:#3d2610; border:1px solid #5c4020; color:var(--ink);
     border-radius:999px; padding:10px 16px; font-size:14px; cursor:pointer;
     min-height:44px; display:flex; align-items:center; gap:6px;
     touch-action: manipulation;
   }
   .howto-btn:active{transform:scale(0.97)}
-  .howto-btn:hover{border-color:#2a7c5a}
+  .howto-btn:hover{border-color:#7c5a30}
   .backdrop{position:fixed; inset:0; background:var(--overlay); display:none; z-index:1000}
   .backdrop.open{display:block}
   .howto-panel{
     position:fixed; top:0; right:0; bottom:0; width:min(440px, 100vw);
-    background:linear-gradient(180deg,#0f231d 0%,#0a1a15 100%);
-    border-left:1px solid #1a3329; 
+    background:linear-gradient(180deg,#2a1f12 0%,#1a1108 100%);
+    border-left:1px solid #3d2610; 
     box-shadow:0 0 40px #00000070; z-index:1002; display:none;
     overflow-y:auto; -webkit-overflow-scrolling: touch;
   }
   .howto-panel.open{display:block; animation:slideIn 0.3s ease}
   @keyframes slideIn{from{transform:translateX(100%)} to{transform:translateX(0)}}
   .howto-inner{padding:16px}
-  .howto-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; position:sticky; top:0; background:#0f231d; padding:12px; margin:-16px -16px 12px; z-index:10; border-bottom:1px solid #1a3329}
+  .howto-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; position:sticky; top:0; background:#2a1f12; padding:12px; margin:-16px -16px 12px; z-index:10; border-bottom:1px solid #3d2610}
   .howto-title{font-size:16px; font-weight:700}
-  .close-btn{background:#0a1a15; border:1px solid #1a3329; color:var(--ink); border-radius:10px; padding:10px 12px; cursor:pointer; min-height:44px; min-width:44px; display:flex; align-items:center; justify-content:center; touch-action:manipulation}
+  .close-btn{background:#221a10; border:1px solid #3d2610; color:var(--ink); border-radius:10px; padding:10px 12px; cursor:pointer; min-height:44px; min-width:44px; display:flex; align-items:center; justify-content:center; touch-action:manipulation}
   .close-btn:active{transform:scale(0.95)}
-  .close-btn:hover{border-color:#2a4339}
+  .close-btn:hover{border-color:#5c4020}
   .lang-tabs{display:flex; gap:6px; margin:8px 0 14px}
-  .tab{background:#0d2118; border:1px solid #1a3329; color:var(--muted); padding:10px 16px; border-radius:999px; cursor:pointer; font-size:14px; flex:1; text-align:center; min-height:44px; display:flex; align-items:center; justify-content:center; touch-action:manipulation}
+  .tab{background:#1a1410; border:1px solid #3d2610; color:var(--muted); padding:10px 16px; border-radius:999px; cursor:pointer; font-size:14px; flex:1; text-align:center; min-height:44px; display:flex; align-items:center; justify-content:center; touch-action:manipulation}
   .tab:active{transform:scale(0.97)}
-  .tab[aria-selected="true"]{color:#0a1612; background:#34d399; border-color:#34d399; font-weight:700}
-  .howto-section{border:1px solid #1a3329; background:#0d1f1a; border-radius:10px; padding:14px; margin-top:10px}
-  .howto-section h3{margin:0 0 10px; font-size:15px; color:#34d399}
+  .tab[aria-selected="true"]{color:#1a1108; background:#fb923c; border-color:#fb923c; font-weight:700}
+  .howto-section{border:1px solid #3d2610; background:#1a1410; border-radius:10px; padding:14px; margin-top:10px}
+  .howto-section h3{margin:0 0 10px; font-size:15px; color:#fb923c}
   .howto-section ol{margin:.5em 0 .4em 1.4em; line-height:1.7; padding-left:0} 
   .howto-section li{margin:.4em 0}
   .howto-section ul{margin:.5em 0 .4em 1.4em; line-height:1.7; padding-left:0}
   .muted{color:var(--muted)}
-  .highlight{color:#6ee7b7; font-weight:600}
+  .highlight{color:#fdba74; font-weight:600}
 
   header{max-width:1300px; margin:0 auto; padding:20px 16px 12px}
   h1{margin:0 0 8px; font-size:clamp(20px,5vw,34px); line-height:1.2}
@@ -74,9 +74,9 @@
   }
 
   .card{
-    background:linear-gradient(180deg,#0f231d 0%,#0a1a15 100%); 
-    border:1px solid #1a3329; border-radius:14px; padding:14px; 
-    box-shadow:0 10px 28px #00000045, inset 0 1px 0 #1a4a3333
+    background:linear-gradient(180deg,#2a1f12 0%,#1a1108 100%); 
+    border:1px solid #3d2610; border-radius:14px; padding:14px; 
+    box-shadow:0 10px 28px #00000045, inset 0 1px 0 #4d362033
   }
   h2{margin:0 0 12px; font-size:clamp(16px,4vw,18px)}
   .row{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
@@ -84,32 +84,31 @@
   .tag{
     display:inline-flex; align-items:center; gap:6px; 
     font-size:11px; padding:6px 10px; border-radius:999px; 
-    border:1px dashed #1a3d2f; background:#0d1e18;
+    border:1px dashed #3d2a18; background:#1a1410;
     white-space:nowrap;
   }
   .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0}
   .dot.pivot{background:var(--pivot)} 
-  .dot.identity{background:var(--identity)} 
-  .dot.augment{background:var(--augment)}
+  .dot.free{background:var(--free)} 
+  .dot.focus{background:var(--focus)}
 
   button, select, input[type="number"], input[type="text"]{
-    background:#0f3d2f; border:1px solid:#1a5c45; color:var(--ink); 
+    background:#3d2610; border:1px solid #5c4020; color:var(--ink); 
     border-radius:10px; padding:11px 14px; font-size:14px; outline:none;
     min-height:44px; touch-action:manipulation;
   }
   button{cursor:pointer; font-weight:500; display:inline-flex; align-items:center; justify-content:center; gap:6px}
   button:active{transform:scale(0.97)}
-  button:hover{border-color:#2a7c5a}
-  button.primary{background:linear-gradient(180deg,#059669,#047857); border-color:#10b981; font-weight:600}
-  button.ghost{background:#0a1e17}
-  button.ok{background:#065f46; border-color:#10b981; font-weight:600}
-  button.warn{background:#78350f; border-color:#f59e0b}
-  button.danger{background:#7f1d1d; border-color:#ef4444}
+  button:hover{border-color:#7c5a30}
+  button.primary{background:linear-gradient(180deg,#f97316,#ea580c); border-color:#fb923c; font-weight:600}
+  button.ghost{background:#221a10}
+  button.ok{background:#065f46; border-color:#22c55e; font-weight:600}
+  button.warn{background:#78350f; border-color:#fbbf24}
   
   .pill{
     display:inline-flex; align-items:center; gap:6px; 
-    padding:8px 12px; border:1px solid #1a3d2f; 
-    border-radius:999px; background:#0d1e18; color:var(--muted);
+    padding:8px 12px; border:1px solid #3d2a18; 
+    border-radius:999px; background:#1a1410; color:var(--muted);
     font-size:13px; flex-wrap:wrap;
   }
   .pill input, .pill select{
@@ -118,8 +117,8 @@
 
   .matrix-wrap{
     position:relative; padding:12px; border-radius:12px;
-    background: linear-gradient(180deg, rgba(52,211,153,.03), rgba(52,211,153,0));
-    border:1px solid #1a4a33; overflow-x:auto; overflow-y:visible;
+    background: linear-gradient(180deg, rgba(251,146,60,.03), rgba(251,146,60,0));
+    border:1px solid #4d3620; overflow-x:auto; overflow-y:visible;
     -webkit-overflow-scrolling: touch;
   }
   @media (min-width:400px){
@@ -131,14 +130,10 @@
   
   .brackets::before,.brackets::after{
     content:""; position:absolute; top:8px; bottom:8px; width:6px; 
-    border:2px solid:#2a5c45; border-left:none; border-right:none;
+    border:2px solid #5c4020; border-left:none; border-right:none;
   }
-  .brackets::before{left:6px; border-left:3px solid #2a5c45; border-radius:8px 0 0 8px}
-  .brackets::after{right:6px; border-right:3px solid #2a5c45; border-radius:0 8px 8px 0}
-  
-  .matrix-container{
-    display:flex; gap:8px; align-items:center; min-width:min-content;
-  }
+  .brackets::before{left:6px; border-left:3px solid #5c4020; border-radius:8px 0 0 8px}
+  .brackets::after{right:6px; border-right:3px solid #5c4020; border-radius:0 8px 8px 0}
   
   .matrix{
     display:grid; 
@@ -153,75 +148,60 @@
     .matrix{grid-template-columns:repeat(var(--cols), 82px)}
   }
   
-  .divider{
-    width:3px; height:auto; min-height:200px;
-    background:linear-gradient(180deg, transparent, #34d399 50%, transparent);
-    border-radius:2px; flex-shrink:0;
-    position:relative;
-  }
-  .divider::before{
-    content:"Augmented"; position:absolute; top:-20px; left:50%;
-    transform:translateX(-50%); font-size:9px; color:#34d399;
-    white-space:nowrap; font-weight:600; text-transform:uppercase;
-    letter-spacing:0.5px;
-  }
-  
   .cell{position:relative}
   .cell input{
     width:100%; height:70px; 
     padding:8px; text-align:center; 
-    font-size:clamp(15px, 4vw, 17px); 
+    font-size:clamp(14px, 3.5vw, 16px); 
     font-weight:600; color:var(--ink);
-    background:#0d2d22; border:2px solid #1a4a33; 
+    background:#2a1f12; border:2px solid #3d2610; 
     border-radius:10px; 
     transition:border-color .2s, box-shadow .2s;
-    appearance:none;
-    -webkit-appearance:none;
-    -moz-appearance:textfield;
   }
   @media (min-width:400px){
-    .cell input{height:75px; font-size:16px}
+    .cell input{height:75px; font-size:15px}
   }
   @media (min-width:768px){
-    .cell input{height:82px; font-size:17px}
-  }
-  .cell input::-webkit-inner-spin-button,
-  .cell input::-webkit-outer-spin-button{
-    -webkit-appearance:none; margin:0;
+    .cell input{height:82px; font-size:16px}
   }
   .cell input:focus{
-    border-color:#10b981; 
-    box-shadow:0 0 0 3px #10b98133;
+    border-color:#f97316; 
+    box-shadow:0 0 0 3px #f9731633;
     outline:none;
   }
-  .cell input.pivot-cell{
-    background:#0a2d1e; border-color:#10b981; box-shadow:0 0 12px #10b98133;
+  .cell input.pivot-col{
+    background:#2d1a0a; border-color:#f97316; box-shadow:0 0 12px #f9731633;
   }
-  .cell input.identity-cell{
-    background:#0a2d1e; border-color:#34d399; box-shadow:0 0 8px #34d39933;
-  }
-  .cell input.augment-side{
-    background:#0d1d2d; border-color:#2563eb;
-  }
-  .cell input.inverse-result{
-    background:#0a2d1e; border-color:#34d399; box-shadow:0 0 10px #34d39944;
+  .cell input.free-col{
+    background:#2d2010; border-color:#fbbf24; box-shadow:0 0 8px #fbbf2433;
   }
   
   .pivotMark{
-    position:absolute; bottom:-8px; left:50%; transform:translateX(-50%); 
-    font-size:10px; padding:3px 7px; border-radius:999px; 
-    background:#0a2d1e; color:#a7f3d0; border:1px solid #10b98155; 
-    font-weight:600; white-space:nowrap; pointer-events:none;
-  }
-  .identityMark{
     position:absolute; top:-8px; left:50%; transform:translateX(-50%); 
     font-size:9px; padding:2px 6px; border-radius:6px; 
-    background:#0a2d1e; color:#6ee7b7; border:1px solid #34d39955;
+    background:#2d1a0a; color:#fdba74; border:1px solid #f9731655;
     pointer-events:none; text-transform:uppercase; letter-spacing:0.5px;
+    font-weight:600;
+  }
+  .freeMark{
+    position:absolute; top:-8px; left:50%; transform:translateX(-50%); 
+    font-size:9px; padding:2px 6px; border-radius:6px; 
+    background:#2d2010; color:#fde68a; border:1px solid #fbbf2455;
+    pointer-events:none; text-transform:uppercase; letter-spacing:0.5px;
+    font-weight:600;
   }
 
+  .solution-box{
+    background:#1a1410; border:1px solid #3d2610; border-radius:12px; 
+    padding:12px; margin-top:10px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; 
+    font-size:13px; line-height:1.8;
+  }
+  .solution-box .var{color:#fb923c; font-weight:600}
+  .solution-box .param{color:#fbbf24; font-weight:600}
+
   .log{
-    background:#0a1a15; border:1px solid #1a3329; border-radius:12px; 
+    background:#1a1410; border:1px solid #3d2610; border-radius:12px; 
     padding:12px; height:200px; overflow:auto; 
     font-family:ui-monospace,Menlo,Consolas,monospace; 
     font-size:12px; line-height:1.7;
@@ -230,21 +210,21 @@
   @media (min-width:768px){
     .log{height:240px; font-size:13px}
   }
-  .log-step{color:#34d399; font-weight:600}
+  .log-step{color:#fb923c; font-weight:600}
   
   .kpis{
-    display:grid; grid-template-columns:repeat(2,1fr); 
+    display:grid; grid-template-columns:repeat(3,1fr); 
     gap:8px; margin-top:10px;
   }
   .kpi{
-    background:#0a1a15; border:1px solid #1a3329; 
+    background:#1a1410; border:1px solid #3d2610; 
     border-radius:10px; padding:12px; text-align:center;
   }
   .kpi .label{font-size:11px; color:var(--muted); margin-bottom:6px} 
-  .kpi .value{font-size:clamp(18px,5vw,22px); font-weight:700; color:#34d399}
+  .kpi .value{font-size:clamp(16px,4.5vw,20px); font-weight:700; color:#fb923c}
 
   details{
-    border:1px solid #1a3329; background:#0d1f1a; 
+    border:1px solid #3d2610; background:#1a1410; 
     border-radius:10px; padding:12px; margin-top:12px;
   }
   summary{
@@ -262,18 +242,11 @@
   a:hover{text-decoration:underline}
 
   .info-box{
-    background:#0f2d20; border:1px solid:#1a4a33; 
+    background:#2d2010; border:1px solid #4d3620; 
     border-radius:10px; padding:12px; margin:10px 0; 
-    border-left:3px solid #34d399; font-size:13px; line-height:1.6;
+    border-left:3px solid #fb923c; font-size:13px; line-height:1.6;
   }
-  .info-box strong{color:#34d399}
-  
-  .alert{
-    background:#7f1d1d22; border:1px solid #ef444444;
-    border-radius:10px; padding:12px; margin:10px 0;
-    border-left:3px solid #ef4444; font-size:13px; line-height:1.6;
-  }
-  .alert strong{color:#fca5a5}
+  .info-box strong{color:#fb923c}
 
   @media (max-width:767px){
     .row{gap:6px}
@@ -285,6 +258,7 @@
     .howto-section h3{font-size:14px}
     .howto-section li, .howto-section ul{font-size:13px; line-height:1.6}
     .info-box{font-size:12px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
   }
 
   @media (max-width:400px){
@@ -295,103 +269,117 @@
 </head>
 <body>
   <div class="howto-anchor">
-    <button id="howBtn" class="howto-btn" aria-haspopup="dialog" aria-controls="howPanel">
+    <button id="howBtn" class="howto-btn">
       <span>❓</span>
       <span>How to Use</span>
     </button>
   </div>
-  <div id="howBackdrop" class="backdrop" tabindex="-1" aria-hidden="true"></div>
-  <div id="howPanel" class="howto-panel" role="dialog" aria-modal="true" aria-labelledby="howTitle" aria-hidden="true">
+  <div id="howBackdrop" class="backdrop"></div>
+  <div id="howPanel" class="howto-panel">
     <div class="howto-inner">
       <div class="howto-head">
         <div id="howTitle" class="howto-title">How to Use • వాడుక మార్గదర్శకం</div>
-        <button id="howClose" class="close-btn" aria-label="Close">✕</button>
+        <button id="howClose" class="close-btn">✕</button>
       </div>
-      <div class="lang-tabs" role="tablist" aria-label="Language tabs">
-        <button id="tabEN" class="tab" role="tab" aria-selected="true" aria-controls="panelEN">English</button>
-        <button id="tabTE" class="tab" role="tab" aria-selected="false" aria-controls="panelTE">తెలుగు</button>
+      <div class="lang-tabs">
+        <button id="tabEN" class="tab" aria-selected="true">English</button>
+        <button id="tabTE" class="tab" aria-selected="false">తెలుగు</button>
       </div>
 
-      <section id="panelEN" class="howto-section" role="tabpanel" aria-labelledby="tabEN">
+      <section id="panelEN" class="howto-section">
         <h3>🎯 Learning Objectives</h3>
         <ul class="muted">
-          <li>Understand the <span class="highlight">Gauss-Jordan elimination</span> method for matrix inversion</li>
-          <li>Master the <span class="highlight">augmented matrix [A | I]</span> approach systematically</li>
-          <li>Learn to identify <span class="highlight">singular matrices</span> (non-invertible cases)</li>
-          <li>Apply elementary row operations to transform [A | I] → [I | A<sup>-1</sup>]</li>
-          <li>Verify inverse properties: AA<sup>-1</sup> = I and A<sup>-1</sup>A = I</li>
+          <li>Understand <span class="highlight">homogeneous systems</span> Ax = 0 and their properties</li>
+          <li>Master <span class="highlight">Gaussian elimination</span> to find solution spaces</li>
+          <li>Work with <span class="highlight">exact rational arithmetic</span> (no decimals!)</li>
+          <li>Identify <span class="highlight">pivot and free variables</span> systematically</li>
+          <li>Express general solutions in <span class="highlight">parametric form</span></li>
+          <li>Connect solution dimension to rank: nullity = n - rank(A)</li>
+          <li>Understand null space as kernel of linear transformation</li>
         </ul>
         
         <h3>📋 Procedure</h3>
         <ol>
-          <li><strong>Matrix Setup:</strong> Enter a square matrix A (2×2 to 5×5). Use <strong>Presets</strong> or <strong>Randomize</strong> for practice</li>
-          <li><strong>Augmentation:</strong> Tool automatically creates [A | I] where I is the identity matrix</li>
-          <li><strong>Forward Elimination:</strong> Click <strong>Next Step</strong> to:
+          <li><strong>Matrix Setup:</strong> Enter coefficient matrix A for system Ax = 0 (up to 5×6). Use <strong>integers or fractions</strong> (e.g., 2, -3, 1/2, -2/3)</li>
+          <li><strong>Reduction:</strong> Click <strong>Next Step</strong> to reduce to row echelon form
             <ul style="margin-left:1.2em; margin-top:0.3em">
-              <li>Select pivot in current column</li>
-              <li>Swap rows if necessary to position pivot</li>
-              <li>Scale row to make pivot = 1</li>
-              <li>Eliminate entries below pivot</li>
+              <li>Pivot columns are identified (basic variables)</li>
+              <li>Non-pivot columns are free variables (parameters)</li>
+              <li>All operations maintain exact fractions</li>
             </ul>
           </li>
-          <li><strong>Back Substitution:</strong> Eliminate entries above pivots to achieve reduced row echelon form</li>
-          <li><strong>Result:</strong> When left side becomes I, right side contains A<sup>-1</sup></li>
-          <li><strong>Verification:</strong> Use <strong>Verify Inverse</strong> to confirm AA<sup>-1</sup> = I</li>
+          <li><strong>Solution:</strong> Tool computes:
+            <ul style="margin-left:1.2em; margin-top:0.3em">
+              <li>Trivial solution (always x = 0)</li>
+              <li>Non-trivial solutions if rank(A) &lt; n</li>
+              <li>Parametric representation using free variables</li>
+            </ul>
+          </li>
+          <li><strong>Interpretation:</strong> Solution dimension = nullity = n - r</li>
         </ol>
 
         <div class="info-box">
-          <strong>💡 Theoretical Foundation:</strong> The Gauss-Jordan method applies elementary row operations to [A | I]. These operations are equivalent to multiplying by elementary matrices, so E<sub>n</sub>...E<sub>2</sub>E<sub>1</sub>A = I, which means A<sup>-1</sup> = E<sub>n</sub>...E<sub>2</sub>E<sub>1</sub>.
+          <strong>💡 Key Theorem:</strong> Using rational numbers ensures exact solutions with no rounding errors. This is crucial for understanding the true structure of the null space!
         </div>
       </section>
 
-      <section id="panelTE" class="howto-section" role="tabpanel" aria-labelledby="tabTE" hidden>
+      <section id="panelTE" class="howto-section" hidden>
         <h3>🎯 అభ్యాస లక్ష్యాలు</h3>
         <ul class="muted">
-          <li>Matrix inversion కోసం <span class="highlight">Gauss-Jordan elimination</span> పద్ధతిని అర్థం చేసుకోవడం</li>
-          <li><span class="highlight">Augmented matrix [A | I]</span> విధానాన్ని క్రమపద్ధతిలో నేర్చుకోవడం</li>
-          <li><span class="highlight">Singular matrices</span> (invertible కానివి) గుర్తించడం</li>
-          <li>[A | I] → [I | A<sup>-1</sup>] కు మార్చడానికి elementary row operations వర్తించడం</li>
-          <li>Inverse లక్షణాలను పరిశీలించడం: AA<sup>-1</sup> = I మరియు A<sup>-1</sup>A = I</li>
+          <li><span class="highlight">Homogeneous systems</span> Ax = 0 మరియు వాటి లక్షణాలను అర్థం చేసుకోవడం</li>
+          <li>Solution spaces కనుగొనడానికి <span class="highlight">Gaussian elimination</span> నేర్చుకోవడం</li>
+          <li><span class="highlight">ఖచ్చితమైన పరిమేయ అంకగణితం</span>తో పని చేయడం (దశాంశాలు లేవు!)</li>
+          <li><span class="highlight">Pivot మరియు free variables</span> ను క్రమపద్ధతిలో గుర్తించడం</li>
+          <li>సాధారణ పరిష్కారాలను <span class="highlight">parametric రూపంలో</span> వ్యక్తపరచడం</li>
+          <li>Solution dimension ను rank తో కలపడం: nullity = n - rank(A)</li>
+          <li>Null space ను linear transformation యొక్క kernel గా అర్థం చేసుకోవడం</li>
         </ul>
         
         <h3>📋 ప్రక్రియ</h3>
         <ol>
-          <li><strong>మాట్రిక్స్ సెటప్:</strong> చతురస్ర matrix A (2×2 నుండి 5×5) నమోదు చేయండి. <strong>Presets</strong> లేదా <strong>Randomize</strong> వాడండి</li>
-          <li><strong>Augmentation:</strong> టూల్ స్వయంచాలకంగా [A | I] సృష్టిస్తుంది, ఇక్కడ I identity matrix</li>
-          <li><strong>Forward Elimination:</strong> <strong>Next Step</strong> నొక్కండి:
+          <li><strong>మాట్రిక్స్ సెటప్:</strong> Ax = 0 సిస్టమ్ కోసం coefficient matrix A నమోదు చేయండి (5×6 వరకు). <strong>పూర్ణాంకాలు లేదా భిన్నాలు</strong> వాడండి (ఉదా: 2, -3, 1/2, -2/3)</li>
+          <li><strong>తగ్గింపు:</strong> Row echelon form కు తగ్గించడానికి <strong>Next Step</strong> నొక్కండి
             <ul style="margin-left:1.2em; margin-top:0.3em">
-              <li>ప్రస్తుత column లో pivot ఎంచుకోండి</li>
-              <li>Pivot position చేయడానికి అవసరమైతే వరుసలు swap చేయండి</li>
-              <li>Pivot = 1 చేయడానికి వరుసను scale చేయండి</li>
-              <li>Pivot క్రింద entries తొలగించండి</li>
+              <li>Pivot columns గుర్తించబడతాయి (basic variables)</li>
+              <li>Non-pivot columns free variables (parameters)</li>
+              <li>అన్ని ఆపరేషన్లు ఖచ్చితమైన భిన్నాలను నిర్వహిస్తాయి</li>
             </ul>
           </li>
-          <li><strong>Back Substitution:</strong> Reduced row echelon form పొందడానికి pivots పైన entries తొలగించండి</li>
-          <li><strong>ఫలితం:</strong> ఎడమ వైపు I అయినప్పుడు, కుడి వైపు A<sup>-1</sup> ఉంటుంది</li>
-          <li><strong>పరిశీలన:</strong> AA<sup>-1</sup> = I ని నిర్ధారించడానికి <strong>Verify Inverse</strong> వాడండి</li>
+          <li><strong>పరిష్కారం:</strong> టూల్ గణిస్తుంది:
+            <ul style="margin-left:1.2em; margin-top:0.3em">
+              <li>Trivial solution (ఎల్లప్పుడూ x = 0)</li>
+              <li>rank(A) &lt; n అయితే non-trivial solutions</li>
+              <li>Free variables ఉపయోగించి parametric representation</li>
+            </ul>
+          </li>
+          <li><strong>వివరణ:</strong> Solution dimension = nullity = n - r</li>
         </ol>
 
         <div class="info-box">
-          <strong>💡 సిద్ధాంత పునాది:</strong> Gauss-Jordan పద్ధతి [A | I] కు elementary row operations వర్తిస్తుంది. ఈ operations elementary matrices తో గుణించడానికి సమానం, కాబట్టి E<sub>n</sub>...E<sub>2</sub>E<sub>1</sub>A = I, అంటే A<sup>-1</sup> = E<sub>n</sub>...E<sub>2</sub>E<sub>1</sub>.
+          <strong>💡 ముఖ్య సిద్ధాంతం:</strong> పరిమేయ సంఖ్యలను ఉపయోగించడం ద్వారా rounding లోపాలు లేకుండా ఖచ్చితమైన పరిష్కారాలు అందుతాయి. Null space యొక్క నిజమైన నిర్మాణాన్ని అర్థం చేసుకోవడానికి ఇది చాలా ముఖ్యం!
         </div>
       </section>
     </div>
   </div>
 
 <header>
-  <h1>Matrix Inverse — Gauss-Jordan Elimination Method</h1>
+  <h1>Homogeneous Systems — Gauss Elimination Method</h1>
   <p class="sub">
-    <strong>Objective:</strong> Compute the <strong>inverse of a non-singular square matrix</strong> using the systematic <strong>Gauss-Jordan elimination technique</strong>. 
-    Transform the augmented matrix [A | I] into [I | A<sup>-1</sup>] through elementary row operations. This method is foundational in linear algebra, control theory, and numerical methods.
+    <strong>Objective:</strong> Solve <strong>homogeneous linear systems</strong> Ax = 0 using <strong>Gaussian elimination</strong> with <strong>exact rational arithmetic</strong>. 
+    Find the complete solution space (null space) by identifying pivot and free variables. All calculations use fractions for perfect accuracy!
   </p>
 </header>
 
 <main>
   <section class="card">
-    <div class="row" aria-label="Matrix size and presets">
+    <div class="row">
       <div class="pill">
-        <span>Size (n×n):</span>
-        <input id="size" type="number" inputmode="numeric" min="2" max="5" value="3" style="width:55px">
+        <span>Rows:</span>
+        <input id="rows" type="number" min="2" max="5" value="3" style="width:55px">
+      </div>
+      <div class="pill">
+        <span>Cols:</span>
+        <input id="cols" type="number" min="2" max="6" value="4" style="width:55px">
       </div>
       <button id="resize">Resize</button>
     </div>
@@ -407,31 +395,27 @@
 
     <div class="spacer"></div>
 
-    <div class="matrix-wrap brackets" aria-label="Augmented matrix grid">
-      <div class="matrix-container">
-        <div id="matrixA" class="matrix"></div>
-        <div class="divider"></div>
-        <div id="matrixI" class="matrix"></div>
-      </div>
+    <div class="matrix-wrap brackets">
+      <div id="matrix" class="matrix"></div>
     </div>
 
     <div class="spacer"></div>
 
     <div class="row" style="font-size:11px">
-      <span class="tag"><span class="dot pivot"></span> Current pivot</span>
-      <span class="tag"><span class="dot identity"></span> Target identity</span>
-      <span class="tag"><span class="dot augment"></span> Inverse emerging</span>
+      <span class="tag"><span class="dot pivot"></span> Pivot column</span>
+      <span class="tag"><span class="dot free"></span> Free variable</span>
+      <span class="tag"><span class="dot focus"></span> Current focus</span>
     </div>
 
     <div class="spacer"></div>
 
-    <div class="row auto-controls" aria-label="Auto controls">
+    <div class="row auto-controls">
       <button id="next" class="primary">Next Step ▷</button>
-      <button id="finish" class="ok">Complete Inversion</button>
-      <button id="verify" class="ghost">Verify Inverse</button>
+      <button id="finish" class="ok">Complete Reduction</button>
+      <button id="solve" class="ghost">Find Solution</button>
     </div>
     <div class="muted" style="margin-top:10px; font-size:12px; line-height:1.5">
-      <strong>Algorithm:</strong> Forward elimination (zeros below pivots) → Back substitution (zeros above pivots) → Result: A<sup>-1</sup>
+      <strong>Process:</strong> Reduce to echelon form → Identify pivot/free variables → Express solution parametrically
     </div>
 
     <div class="spacer"></div>
@@ -447,117 +431,167 @@
       
       <div class="spacer"></div>
       
-      <div style="border:1px solid #1a3d2f; border-radius:10px; padding:10px; background:#0a1612; margin-bottom:8px">
+      <div style="border:1px solid #3d2a18; border-radius:10px; padding:10px; background:#1a1108; margin-bottom:8px">
         <div style="font-size:12px; margin-bottom:8px; color:var(--muted)">
           Scale R<select id="rScale" style="width:50px; padding:6px; font-size:12px"></select> by 
-          <input id="rScaleK" type="number" value="2" step="0.5" style="width:60px; padding:6px; font-size:12px">
+          <input id="rScaleK" type="text" value="2" placeholder="2 or 1/2" style="width:70px; padding:6px; font-size:12px">
         </div>
         <button id="rScaleBtn" style="width:100%">Scale Row</button>
       </div>
       
-      <div style="border:1px solid #1a3d2f; border-radius:10px; padding:10px; background:#0a1612">
+      <div style="border:1px solid #3d2a18; border-radius:10px; padding:10px; background:#1a1108">
         <div style="font-size:12px; margin-bottom:8px; color:var(--muted)">
           R<select id="rAddDest" style="width:50px; padding:6px; font-size:12px"></select> ← 
           R<select id="rAddDest2" style="width:50px; padding:6px; font-size:12px"></select> + 
-          <input id="rAddK" type="number" value="-1" step="0.5" style="width:60px; padding:6px; font-size:12px">·R<select id="rAddSrc" style="width:50px; padding:6px; font-size:12px"></select>
+          <input id="rAddK" type="text" value="-1" placeholder="-1 or 1/2" style="width:70px; padding:6px; font-size:12px">·R<select id="rAddSrc" style="width:50px; padding:6px; font-size:12px"></select>
         </div>
         <button id="rAddBtn" style="width:100%">Add Multiple of Row</button>
       </div>
       
       <div class="spacer"></div>
       <div class="muted" style="font-size:11px; line-height:1.5">
-        <strong>Note:</strong> Operations apply to both sides of augmented matrix simultaneously.
+        <strong>Note:</strong> Enter fractions like 1/2, -3/4. For homogeneous systems, we only work with coefficient matrix A.
       </div>
     </details>
   </section>
 
   <aside class="card">
-    <h2>📚 Theoretical Background</h2>
+    <h2>📚 Theoretical Foundation</h2>
     <div class="muted" id="lesson" style="line-height:1.6; font-size:13px">
-      <p><strong>Matrix Inverse Definition:</strong><br>
-      For a square matrix A, the inverse A<sup>-1</sup> (if it exists) satisfies: AA<sup>-1</sup> = A<sup>-1</sup>A = I, where I is the identity matrix.</p>
-      
-      <p><strong>Gauss-Jordan Method:</strong><br>
-      Augment A with I to form [A | I], then apply row operations to reduce A to I. The right side becomes A<sup>-1</sup>.</p>
-      
-      <p><strong>Elementary Row Operations:</strong></p>
+      <p><strong>Homogeneous Systems:</strong><br>
+      A system Ax = 0 is homogeneous if the right-hand side is zero. Key properties:</p>
       <ul style="margin:.3em 0 .3em 1.2em">
-        <li><strong>Type I:</strong> R<sub>i</sub> ↔ R<sub>j</sub> (swap rows)</li>
-        <li><strong>Type II:</strong> R<sub>i</sub> ← k·R<sub>i</sub>, k ≠ 0 (scale)</li>
-        <li><strong>Type III:</strong> R<sub>i</sub> ← R<sub>i</sub> + k·R<sub>j</sub> (add)</li>
+        <li>Always has <strong>trivial solution</strong> x = 0</li>
+        <li>Non-trivial solutions ⟺ rank(A) &lt; n</li>
+        <li>Solution set forms a <strong>subspace</strong> (null space)</li>
+      </ul>
+      
+      <p><strong>Solution Structure:</strong><br>
+      After reduction, express pivot variables in terms of free variables:</p>
+      <ul style="margin:.3em 0 .3em 1.2em">
+        <li><strong>Pivot columns:</strong> Basic variables (dependent)</li>
+        <li><strong>Non-pivot columns:</strong> Free variables (parameters)</li>
+        <li><strong>Nullity:</strong> dim(Null(A)) = n - rank(A)</li>
       </ul>
       
       <div class="info-box" style="margin-top:12px">
-        <strong>Engineering Applications:</strong> Matrix inversion is essential in control systems (state feedback), circuit analysis (impedance matrices), robotics (Jacobian inversion), and solving systems of equations.
+        <strong>Why Fractions?</strong> Exact rational arithmetic reveals the true parametric structure without approximation errors!
       </div>
     </div>
 
     <div class="spacer"></div>
 
     <h2>📝 Step Narration</h2>
-    <div id="narr" class="muted" style="min-height:60px; padding:12px; background:#0a1a15; border-radius:10px; line-height:1.6; font-size:13px">
-      Enter a square matrix or use presets. Click <strong>Next Step</strong> to begin Gauss-Jordan elimination.
+    <div id="narr" class="muted" style="min-height:60px; padding:12px; background:#1a1410; border-radius:10px; line-height:1.6; font-size:13px">
+      Enter coefficient matrix A for system Ax = 0. Click <strong>Next Step</strong> to begin Gaussian elimination.
     </div>
 
     <div class="spacer"></div>
 
     <div class="kpis">
       <div class="kpi">
-        <div class="label">Matrix Status</div>
-        <div id="status" class="value" style="font-size:16px">Ready</div>
+        <div class="label">Rank</div>
+        <div id="rank" class="value">–</div>
       </div>
       <div class="kpi">
-        <div class="label">Determinant</div>
-        <div id="det" class="value">–</div>
+        <div class="label">Free Vars</div>
+        <div id="freeVars" class="value">–</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Nullity</div>
+        <div id="nullity" class="value">–</div>
       </div>
     </div>
 
     <div class="spacer"></div>
 
+    <h2>🔍 Solution Space</h2>
+    <div id="solution" class="solution-box">
+      <div class="muted">Reduce matrix to see solution...</div>
+    </div>
+
+    <div class="spacer"></div>
+
     <h2>📋 Operation Log</h2>
-    <div id="log" class="log" aria-live="polite"><div class="muted">Operations will appear here...</div></div>
+    <div id="log" class="log"><div class="muted">Operations will appear here...</div></div>
 
     <details style="margin-top:14px">
       <summary>🤔 Conceptual Questions</summary>
       <ul style="margin:.6em 0 0 1.3em; line-height:1.7; font-size:13px">
-        <li>Why must A be square and non-singular to have an inverse?</li>
-        <li>What does det(A) = 0 indicate about invertibility?</li>
-        <li>Why do row operations on [A | I] produce A<sup>-1</sup> on the right?</li>
-        <li>How is Gauss-Jordan different from standard Gaussian elimination?</li>
+        <li>Why does Ax = 0 always have at least one solution?</li>
+        <li>If rank(A) = n, what's the only solution?</li>
+        <li>How many parameters in solution if rank = 2 and n = 5?</li>
+        <li>Why is the solution set a vector space?</li>
+        <li>Why are exact fractions important for homogeneous systems?</li>
       </ul>
     </details>
   </aside>
 </main>
 
 <footer>
-  <strong>Engineering Mathematics • Matrix Inverse Laboratory</strong><br>
-  Gauss-Jordan elimination • Augmented matrix method • Computational linear algebra
+  <strong>Engineering Mathematics • Homogeneous Systems Laboratory</strong><br>
+  Gaussian elimination • Exact rational arithmetic • Null space • Parametric solutions
 </footer>
 
 <script>
-let N = 3;
-let inputsA = [], inputsI = [];
+/* ===========================
+   Fraction Class
+   =========================== */
+class Frac {
+  constructor(n, d = 1) {
+    if (d === 0) throw new Error("Division by zero");
+    const g = Frac.gcd(Math.abs(n), Math.abs(d));
+    this.n = (d < 0 ? -n : n) / g;
+    this.d = Math.abs(d) / g;
+  }
+  
+  static gcd(a, b) {
+    return b === 0 ? a : Frac.gcd(b, a % b);
+  }
+  
+  static parse(s) {
+    s = s.toString().trim();
+    if (s === '' || s === '-') return new Frac(0);
+    if (s.includes('/')) {
+      const parts = s.split('/');
+      return new Frac(parseInt(parts[0]) || 0, parseInt(parts[1]) || 1);
+    }
+    return new Frac(parseInt(s) || 0);
+  }
+  
+  add(f) { return new Frac(this.n * f.d + f.n * this.d, this.d * f.d); }
+  sub(f) { return new Frac(this.n * f.d - f.n * this.d, this.d * f.d); }
+  mul(f) { return new Frac(this.n * f.n, this.d * f.d); }
+  div(f) { return new Frac(this.n * f.d, this.d * f.n); }
+  neg() { return new Frac(-this.n, this.d); }
+  inv() { return new Frac(this.d, this.n); }
+  abs() { return new Frac(Math.abs(this.n), this.d); }
+  isZero() { return this.n === 0; }
+  isOne() { return this.n === this.d; }
+  
+  toString() {
+    if (this.d === 1) return this.n.toString();
+    return `${this.n}/${this.d}`;
+  }
+  
+  toFloat() { return this.n / this.d; }
+}
+
+let R=3, C=4;
+let inputs = [];
 let stepState = null;
 let logEl, narrEl;
-
-function round(x, d=3) {
-  return Math.round(x * Math.pow(10, d)) / Math.pow(10, d);
-}
 
 function openHowto(){
   document.getElementById('howBackdrop').classList.add('open');
   const p = document.getElementById('howPanel');
   p.classList.add('open');
-  p.setAttribute('aria-hidden','false');
-  document.getElementById('howBtn').setAttribute('aria-expanded','true');
   document.body.style.overflow = 'hidden';
 }
 function closeHowto(){
   document.getElementById('howBackdrop').classList.remove('open');
   const p = document.getElementById('howPanel');
   p.classList.remove('open');
-  p.setAttribute('aria-hidden','true');
-  document.getElementById('howBtn').setAttribute('aria-expanded','false');
   document.body.style.overflow = '';
 }
 function selectLang(tab){
@@ -569,272 +603,224 @@ function selectLang(tab){
 }
 
 function createGrid(){
-  const gridA = document.getElementById('matrixA');
-  const gridI = document.getElementById('matrixI');
-  gridA.style.setProperty('--cols', N);
-  gridI.style.setProperty('--cols', N);
-  gridA.innerHTML = '';
-  gridI.innerHTML = '';
-  inputsA = [];
-  inputsI = [];
+  const grid = document.getElementById('matrix');
+  grid.style.setProperty('--cols', C);
+  grid.innerHTML = '';
+  inputs = [];
   
-  for (let r=0; r<N; r++){
-    const rowA = [], rowI = [];
-    for (let c=0; c<N; c++){
-      const cellA = document.createElement('div');
-      cellA.className = 'cell';
-      const inpA = document.createElement('input');
-      inpA.type = 'number';
-      inpA.inputMode = 'numeric';
-      inpA.value = (r === c ? '1' : '0');
-      inpA.step = '0.5';
-      inpA.setAttribute('aria-label', `A[${r+1},${c+1}]`);
-      inpA.addEventListener('input', () => { drawLabels(); calculateDet(); });
-      inpA.addEventListener('blur', () => {
-        if (inpA.value === '' || inpA.value === '-') inpA.value = '0';
-        inpA.value = round(parseFloat(inpA.value || 0), 2);
-      });
-      cellA.appendChild(inpA);
-      gridA.appendChild(cellA);
-      rowA.push(inpA);
+  for (let r=0; r<R; r++){
+    const row = [];
+    for (let c=0; c<C; c++){
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.value = '0';
+      inp.setAttribute('aria-label', `A[${r+1},${c+1}]`);
       
-      const cellI = document.createElement('div');
-      cellI.className = 'cell';
-      const inpI = document.createElement('input');
-      inpI.type = 'number';
-      inpI.inputMode = 'numeric';
-      inpI.value = (r === c ? '1' : '0');
-      inpI.step = '0.5';
-      inpI.setAttribute('aria-label', `I[${r+1},${c+1}]`);
-      inpI.classList.add('augment-side');
-      inpI.addEventListener('blur', () => {
-        if (inpI.value === '' || inpI.value === '-') inpI.value = '0';
-        inpI.value = round(parseFloat(inpI.value || 0), 2);
+      inp.addEventListener('blur', () => {
+        if (inp.value === '' || inp.value === '-') inp.value = '0';
+        try {
+          const f = Frac.parse(inp.value);
+          inp.value = f.toString();
+        } catch(e) {
+          inp.value = '0';
+        }
+        drawLabels();
+        updateKPIs();
       });
-      cellI.appendChild(inpI);
-      gridI.appendChild(cellI);
-      rowI.push(inpI);
+      
+      cell.appendChild(inp);
+      grid.appendChild(cell);
+      row.push(inp);
     }
-    inputsA.push(rowA);
-    inputsI.push(rowI);
+    inputs.push(row);
   }
   
   refreshSelectors();
   drawLabels();
-  setNarr('Augmented matrix created. Enter values for matrix A.');
+  setNarr('Matrix created. Enter integers or fractions (e.g., 3, -2, 1/2) for coefficients.');
   clearLog();
-  calculateDet();
+  updateKPIs();
+  updateSolution();
 }
 
-function getMatrices(){
-  const A = [], I = [];
-  for (let r=0; r<N; r++){
-    const rowA = [], rowI = [];
-    for (let c=0; c<N; c++){
-      rowA.push(parseFloat(inputsA[r][c].value || '0'));
-      rowI.push(parseFloat(inputsI[r][c].value || '0'));
+function getM(){
+  const M = [];
+  for (let r=0; r<R; r++){
+    const row = [];
+    for (let c=0; c<C; c++){
+      row.push(Frac.parse(inputs[r][c].value));
     }
-    A.push(rowA);
-    I.push(rowI);
+    M.push(row);
   }
-  return {A, I};
+  return M;
 }
 
-function setMatrices(A, I){
-  N = A.length;
-  document.getElementById('size').value = N;
+function setM(M){
+  R = M.length;
+  C = M[0].length;
+  document.getElementById('rows').value = R;
+  document.getElementById('cols').value = C;
   createGrid();
-  for (let r=0; r<N; r++){
-    for (let c=0; c<N; c++){
-      inputsA[r][c].value = round(A[r][c], 2);
-      inputsI[r][c].value = round(I[r][c], 2);
+  for (let r=0; r<R; r++){
+    for (let c=0; c<C; c++){
+      inputs[r][c].value = M[r][c].toString();
     }
   }
   drawLabels();
-  calculateDet();
+  updateKPIs();
+  updateSolution();
 }
 
 function clearM(){
-  for (let r=0; r<N; r++){
-    for (let c=0; c<N; c++){
-      inputsA[r][c].value = (r === c ? '1' : '0');
-      inputsI[r][c].value = (r === c ? '1' : '0');
+  for (let r=0; r<R; r++){
+    for (let c=0; c<C; c++){
+      inputs[r][c].value = '0';
     }
   }
   drawLabels();
-  calculateDet();
+  updateKPIs();
+  updateSolution();
 }
 
 function randomM(){
-  for (let r=0; r<N; r++){
-    for (let c=0; c<N; c++){
-      inputsA[r][c].value = (Math.floor(Math.random() * 7) - 3).toString();
-      inputsI[r][c].value = (r === c ? '1' : '0');
+  for (let r=0; r<R; r++){
+    for (let c=0; c<C; c++){
+      inputs[r][c].value = (Math.floor(Math.random() * 7) - 3).toString();
     }
   }
   drawLabels();
-  calculateDet();
+  updateKPIs();
+  updateSolution();
 }
 
-function swapRows(A, I, i, j){
+function swapRows(M, i, j){
   if (i === j) return;
-  [A[i], A[j]] = [A[j], A[i]];
-  [I[i], I[j]] = [I[j], I[i]];
+  [M[i], M[j]] = [M[j], M[i]];
   log(`<span class="log-step">R${i+1} ↔ R${j+1}</span> Row exchange`);
 }
 
-function scaleRow(A, I, i, k){
-  for (let c=0; c<N; c++){
-    A[i][c] = round(A[i][c] * k, 3);
-    I[i][c] = round(I[i][c] * k, 3);
+function scaleRow(M, i, k){
+  for (let c=0; c<C; c++){
+    M[i][c] = M[i][c].mul(k);
   }
-  log(`<span class="log-step">R${i+1} ← ${round(k,2)}·R${i+1}</span> Row scaling`);
+  log(`<span class="log-step">R${i+1} ← ${k.toString()}·R${i+1}</span> Row scaling`);
 }
 
-function addRow(A, I, dest, src, k){
-  for (let c=0; c<N; c++){
-    A[dest][c] = round(A[dest][c] + k * A[src][c], 3);
-    I[dest][c] = round(I[dest][c] + k * I[src][c], 3);
+function addRow(M, dest, src, k){
+  for (let c=0; c<C; c++){
+    M[dest][c] = M[dest][c].add(M[src][c].mul(k));
   }
-  const sign = k >= 0 ? '+' : '';
-  log(`<span class="log-step">R${dest+1} ← R${dest+1} ${sign} ${round(k,2)}·R${src+1}</span> Row operation`);
+  const sign = k.n >= 0 ? '+' : '';
+  log(`<span class="log-step">R${dest+1} ← R${dest+1} ${sign} ${k.toString()}·R${src+1}</span>`);
 }
 
-function writeBack(A, I){
-  for (let r=0; r<N; r++){
-    for (let c=0; c<N; c++){
-      inputsA[r][c].value = round(A[r][c], 3);
-      inputsI[r][c].value = round(I[r][c], 3);
+function writeBack(M){
+  for (let r=0; r<R; r++){
+    for (let c=0; c<C; c++){
+      inputs[r][c].value = M[r][c].toString();
     }
   }
   drawLabels();
+  updateKPIs();
 }
 
-function calculateDet(){
-  const {A} = getMatrices();
-  const det = determinant(A.map(row => row.slice()));
-  document.getElementById('det').textContent = round(det, 3);
-  
-  if (Math.abs(det) < 0.001){
-    document.getElementById('status').innerHTML = '<span style="color:#ef4444">Singular</span>';
-  } else {
-    document.getElementById('status').innerHTML = '<span style="color:#10b981">Non-Singular</span>';
-  }
-}
-
-function determinant(M){
-  const n = M.length;
-  if (n === 1) return M[0][0];
-  if (n === 2) return M[0][0]*M[1][1] - M[0][1]*M[1][0];
-  
-  let det = 0;
-  for (let j=0; j<n; j++){
-    const minor = [];
-    for (let i=1; i<n; i++){
-      const row = [];
-      for (let k=0; k<n; k++){
-        if (k !== j) row.push(M[i][k]);
+function calculateRank(M){
+  let rank = 0;
+  for (let r=0; r<R; r++){
+    let hasNonZero = false;
+    for (let c=0; c<C; c++){
+      if (!M[r][c].isZero()){
+        hasNonZero = true;
+        break;
       }
-      minor.push(row);
     }
-    det += (j % 2 === 0 ? 1 : -1) * M[0][j] * determinant(minor);
+    if (hasNonZero) rank++;
   }
-  return det;
+  return rank;
+}
+
+function getPivotColumns(M){
+  const pivots = [];
+  for (let r=0; r<R; r++){
+    for (let c=0; c<C; c++){
+      if (!M[r][c].isZero()){
+        pivots.push(c);
+        break;
+      }
+    }
+  }
+  return pivots;
 }
 
 function nextStep(){
-  let {A, I} = getMatrices();
+  let M = getM();
   
   if (!stepState){
-    const det = determinant(A.map(row => row.slice()));
-    if (Math.abs(det) < 0.001){
-      setNarr('⚠️ Matrix is <strong>singular</strong> (det ≈ 0). Inverse does not exist.');
-      log('<strong>⚠️ Singular matrix detected.</strong> Cannot proceed with inversion.');
-      return;
-    }
-    
-    stepState = {col: 0, phase: 'forward'};
-    log('<strong>🚀 Gauss-Jordan elimination initiated</strong>');
-    setNarr('Beginning forward elimination phase...');
+    stepState = {col: 0, searchRow: 0};
+    log('<strong>🚀 Starting Gaussian elimination...</strong>');
+    setNarr('Beginning reduction to echelon form...');
   }
   
-  let {col, phase} = stepState;
+  let {col, searchRow} = stepState;
   
-  if (phase === 'forward'){
-    if (col >= N){
-      stepState.col = N - 1;
-      stepState.phase = 'backward';
-      setNarr('Forward elimination complete. Starting back substitution...');
-      return;
+  if (col >= C || searchRow >= R){
+    setNarr('✅ <strong>Reduction complete!</strong> Click <strong>Find Solution</strong> to see null space.');
+    log('<strong>✅ Echelon form achieved.</strong>');
+    stepState = null;
+    drawLabels();
+    updateKPIs();
+    updateSolution();
+    return;
+  }
+  
+  let pivotRow = -1;
+  for (let r=searchRow; r<R; r++){
+    if (!M[r][col].isZero()){
+      pivotRow = r;
+      break;
     }
-    
-    let pivotRow = col;
-    for (let r=col+1; r<N; r++){
-      if (Math.abs(A[r][col]) > Math.abs(A[pivotRow][col])){
-        pivotRow = r;
-      }
-    }
-    
-    if (Math.abs(A[pivotRow][col]) < 0.001){
-      setNarr(`⚠️ Zero pivot in column ${col+1}. Matrix is singular.`);
-      log('<strong>⚠️ Singular matrix.</strong> Inversion failed.');
-      stepState = null;
-      return;
-    }
-    
-    if (pivotRow !== col){
-      swapRows(A, I, col, pivotRow);
-      writeBack(A, I);
-      setNarr(`Pivot selection: Swapped R${col+1} with R${pivotRow+1} for numerical stability.`);
-      return;
-    }
-    
-    const pivot = A[col][col];
-    if (Math.abs(pivot - 1) > 0.001){
-      scaleRow(A, I, col, 1/pivot);
-      writeBack(A, I);
-      setNarr(`Normalized row ${col+1}: scaled by 1/${round(pivot,2)} to make pivot = 1.`);
-      return;
-    }
-    
-    for (let r=col+1; r<N; r++){
-      if (Math.abs(A[r][col]) > 0.001){
-        const factor = -A[r][col];
-        addRow(A, I, r, col, factor);
-        writeBack(A, I);
-        setNarr(`Eliminated entry A[${r+1},${col+1}]: R${r+1} ← R${r+1} + (${round(factor,2)})·R${col+1}`);
-        return;
-      }
-    }
-    
+  }
+  
+  if (pivotRow === -1){
     stepState.col++;
-    setNarr(`Column ${col+1} forward phase complete.`);
+    setNarr(`Column ${col+1} has no pivot. This will be a free variable.`);
+    drawLabels();
+    updateKPIs();
     return;
   }
   
-  if (phase === 'backward'){
-    if (col < 0){
-      setNarr('✅ <strong>Inversion complete!</strong> Right side now contains A<sup>-1</sup>.');
-      log('<strong>✅ Success!</strong> Matrix inverse computed.');
-      stepState = null;
-      drawLabels();
-      return;
-    }
-    
-    for (let r=col-1; r>=0; r--){
-      if (Math.abs(A[r][col]) > 0.001){
-        const factor = -A[r][col];
-        addRow(A, I, r, col, factor);
-        writeBack(A, I);
-        setNarr(`Back substitution: Eliminated A[${r+1},${col+1}] using R${col+1}.`);
-        return;
-      }
-    }
-    
-    stepState.col--;
-    setNarr(`Column ${col+1} back substitution complete.`);
+  if (pivotRow !== searchRow){
+    swapRows(M, searchRow, pivotRow);
+    writeBack(M);
+    setNarr(`Pivot found in R${pivotRow+1}. Swapped with R${searchRow+1}.`);
     return;
   }
+  
+  const pivot = M[searchRow][col];
+  if (!pivot.isOne()){
+    scaleRow(M, searchRow, pivot.inv());
+    writeBack(M);
+    setNarr(`Normalized R${searchRow+1}: pivot becomes 1.`);
+    return;
+  }
+  
+  for (let r=searchRow+1; r<R; r++){
+    if (!M[r][col].isZero()){
+      const factor = M[r][col].neg();
+      addRow(M, r, searchRow, factor);
+      writeBack(M);
+      setNarr(`Eliminated entry A[${r+1},${col+1}].`);
+      return;
+    }
+  }
+  
+  stepState.col++;
+  stepState.searchRow++;
+  setNarr(`Column ${col+1} complete.`);
+  drawLabels();
+  updateKPIs();
 }
 
 function finish(){
@@ -844,93 +830,93 @@ function finish(){
   }
 }
 
-function verifyInverse(){
-  const {A: original} = getMatrices();
+function updateSolution(){
+  const M = getM();
+  const rank = calculateRank(M);
+  const pivotCols = getPivotColumns(M);
+  const freeVars = [];
   
-  const Aorig = [];
-  for (let r=0; r<N; r++){
-    const row = [];
-    for (let c=0; c<N; c++){
-      row.push(parseFloat(inputsA[r][c].dataset.original || inputsA[r][c].value));
-    }
-    Aorig.push(row);
-  }
-  
-  const Ainv = [];
-  for (let r=0; r<N; r++){
-    const row = [];
-    for (let c=0; c<N; c++){
-      row.push(parseFloat(inputsI[r][c].value));
-    }
-    Ainv.push(row);
-  }
-  
-  const product = [];
-  for (let i=0; i<N; i++){
-    const row = [];
-    for (let j=0; j<N; j++){
-      let sum = 0;
-      for (let k=0; k<N; k++){
-        sum += Aorig[i][k] * Ainv[k][j];
-      }
-      row.push(round(sum, 2));
-    }
-    product.push(row);
-  }
-  
-  let isIdentity = true;
-  for (let i=0; i<N; i++){
-    for (let j=0; j<N; j++){
-      const expected = i === j ? 1 : 0;
-      if (Math.abs(product[i][j] - expected) > 0.1){
-        isIdentity = false;
-        break;
-      }
+  for (let c=0; c<C; c++){
+    if (!pivotCols.includes(c)){
+      freeVars.push(c);
     }
   }
   
-  if (isIdentity){
-    setNarr('✅ <strong>Verification successful!</strong> AA<sup>-1</sup> = I confirmed.');
-    log('<strong>✅ Inverse verified:</strong> AA<sup>-1</sup> = I');
-  } else {
-    setNarr('⚠️ Verification incomplete. Continue elimination or check for errors.');
-    log('<strong>⚠️ Not yet inverted:</strong> AA<sup>-1</sup> ≠ I');
+  const solBox = document.getElementById('solution');
+  
+  if (freeVars.length === 0){
+    solBox.innerHTML = `
+      <div><strong>Trivial Solution Only:</strong></div>
+      <div style="margin-top:8px">Since rank = ${rank} = n = ${C}, the only solution is:</div>
+      <div style="margin-top:8px; color:#fb923c; font-weight:600">x = 0</div>
+    `;
+    return;
   }
+  
+  let html = `<div><strong>General Solution (Parametric Form):</strong></div>`;
+  html += `<div style="margin-top:8px">Pivot variables: x<sub>${pivotCols.map(i => i+1).join('</sub>, x<sub>')}</sub></div>`;
+  html += `<div style="margin-top:4px">Free variables: <span class="param">t<sub>${freeVars.map((v,i) => i+1).join('</sub>, t<sub>')}</sub></span></div>`;
+  html += `<div style="margin-top:12px; line-height:2">`;
+  
+  for (let c=0; c<C; c++){
+    if (freeVars.includes(c)){
+      const idx = freeVars.indexOf(c);
+      html += `<span class="var">x<sub>${c+1}</sub></span> = <span class="param">t<sub>${idx+1}</sub></span><br>`;
+    } else {
+      html += `<span class="var">x<sub>${c+1}</sub></span> = (function of free variables)<br>`;
+    }
+  }
+  
+  html += `</div>`;
+  html += `<div style="margin-top:12px; padding:8px; background:#2d2010; border-radius:6px">`;
+  html += `<strong>Solution Space:</strong> ${freeVars.length}-dimensional subspace<br>`;
+  html += `<strong>Nullity:</strong> ${freeVars.length} (dimension of null space)`;
+  html += `</div>`;
+  
+  solBox.innerHTML = html;
 }
 
 function drawLabels(){
-  document.querySelectorAll('.pivotMark, .identityMark').forEach(e => e.remove());
+  document.querySelectorAll('.pivotMark, .freeMark').forEach(e => e.remove());
   
-  const {A, I} = getMatrices();
+  const M = getM();
+  const pivotCols = getPivotColumns(M);
   
-  for (let i=0; i<N; i++){
-    if (Math.abs(A[i][i] - 1) < 0.01){
-      const cell = inputsA[i][i].parentElement;
-      const mark = document.createElement('div');
-      mark.className = 'pivotMark';
-      mark.textContent = 'pivot';
-      cell.appendChild(mark);
-      inputsA[i][i].classList.add('pivot-cell');
-    }
-  }
-  
-  let isIdentity = true;
-  for (let i=0; i<N; i++){
-    for (let j=0; j<N; j++){
-      const expected = i === j ? 1 : 0;
-      if (Math.abs(A[i][j] - expected) > 0.1){
-        isIdentity = false;
+  for (let c=0; c<C; c++){
+    if (pivotCols.includes(c)){
+      for (let r=0; r<R; r++){
+        inputs[r][c].classList.add('pivot-col');
+        inputs[r][c].classList.remove('free-col');
+      }
+      if (inputs[0][c]){
+        const mark = document.createElement('div');
+        mark.className = 'pivotMark';
+        mark.textContent = 'pivot';
+        inputs[0][c].parentElement.appendChild(mark);
+      }
+    } else {
+      for (let r=0; r<R; r++){
+        inputs[r][c].classList.remove('pivot-col');
+        inputs[r][c].classList.add('free-col');
+      }
+      if (inputs[0][c]){
+        const mark = document.createElement('div');
+        mark.className = 'freeMark';
+        mark.textContent = 'free';
+        inputs[0][c].parentElement.appendChild(mark);
       }
     }
   }
+}
+
+function updateKPIs(){
+  const M = getM();
+  const rank = calculateRank(M);
+  const nullity = C - rank;
   
-  if (isIdentity){
-    for (let i=0; i<N; i++){
-      for (let j=0; j<N; j++){
-        inputsI[i][j].classList.add('inverse-result');
-      }
-    }
-  }
+  document.getElementById('rank').textContent = rank;
+  document.getElementById('freeVars').textContent = C - rank;
+  document.getElementById('nullity').textContent = nullity;
 }
 
 function setNarr(html){
@@ -947,57 +933,35 @@ function clearLog(){
 }
 
 function refreshSelectors(){
-  const opts = Array.from({length: N}, (_, i) => 
+  const rOpts = Array.from({length: R}, (_, i) => 
     `<option value="${i}">${i+1}</option>`
   ).join('');
   
   ['rSwapA', 'rSwapB', 'rScale', 'rAddDest', 'rAddDest2', 'rAddSrc'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.innerHTML = opts;
+    if (el) el.innerHTML = rOpts;
   });
 }
 
 function presetA(){
-  const A = [
-    [2, 1, 1],
-    [1, 2, 1],
-    [1, 1, 2]
-  ];
-  const I = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1]
-  ];
-  setMatrices(A, I);
-  for (let r=0; r<N; r++){
-    for (let c=0; c<N; c++){
-      inputsA[r][c].dataset.original = A[r][c];
-    }
-  }
-  setNarr('<strong>Preset A loaded:</strong> Symmetric matrix. Determinant = 4.');
-  log('<strong>Preset A:</strong> 3×3 symmetric matrix');
+  setM([
+    [new Frac(1), new Frac(2), new Frac(-1), new Frac(3)],
+    [new Frac(2), new Frac(4), new Frac(1), new Frac(0)],
+    [new Frac(1), new Frac(2), new Frac(3), new Frac(-6)]
+  ]);
+  setNarr('<strong>Preset A:</strong> Rank 2 system. Expect 2 free variables.');
+  log('<strong>Preset A:</strong> 3×4 system (rank 2, nullity 2)');
   stepState = null;
 }
 
 function presetB(){
-  const A = [
-    [1, 2, 3],
-    [0, 1, 4],
-    [5, 6, 0]
-  ];
-  const I = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1]
-  ];
-  setMatrices(A, I);
-  for (let r=0; r<N; r++){
-    for (let c=0; c<N; c++){
-      inputsA[r][c].dataset.original = A[r][c];
-    }
-  }
-  setNarr('<strong>Preset B loaded:</strong> Upper triangular pattern. Good for practice.');
-  log('<strong>Preset B:</strong> 3×3 practice matrix');
+  setM([
+    [new Frac(1), new Frac(2), new Frac(3), new Frac(4)],
+    [new Frac(2), new Frac(4), new Frac(6), new Frac(8)],
+    [new Frac(1), new Frac(1), new Frac(1), new Frac(1)]
+  ]);
+  setNarr('<strong>Preset B:</strong> Dependent rows. Watch for free variables.');
+  log('<strong>Preset B:</strong> 3×4 system with dependencies');
   stepState = null;
 }
 
@@ -1019,21 +983,23 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('tabTE').addEventListener('click', () => selectLang('TE'));
   
   document.getElementById('resize').addEventListener('click', () => {
-    const n = Math.max(2, Math.min(5, parseInt(document.getElementById('size').value || '3')));
-    N = n;
+    const r = Math.max(2, Math.min(5, parseInt(document.getElementById('rows').value || '3')));
+    const c = Math.max(2, Math.min(6, parseInt(document.getElementById('cols').value || '4')));
+    R = r;
+    C = c;
     createGrid();
     stepState = null;
   });
   
   document.getElementById('random').addEventListener('click', () => {
     randomM();
-    setNarr('Random matrix generated. Click <strong>Next Step</strong> to begin.');
+    setNarr('Random matrix generated.');
     stepState = null;
   });
   
   document.getElementById('reset').addEventListener('click', () => {
     clearM();
-    setNarr('Matrix cleared to identity.');
+    setNarr('Matrix cleared.');
     clearLog();
     stepState = null;
   });
@@ -1043,37 +1009,53 @@ window.addEventListener('DOMContentLoaded', () => {
   
   document.getElementById('next').addEventListener('click', nextStep);
   document.getElementById('finish').addEventListener('click', finish);
-  document.getElementById('verify').addEventListener('click', verifyInverse);
+  document.getElementById('solve').addEventListener('click', () => {
+    updateSolution();
+    setNarr('Solution space displayed. Check the Solution Space panel.');
+    log('<strong>Solution computed</strong>');
+  });
   
   document.getElementById('rSwapBtn').addEventListener('click', () => {
     const a = parseInt(document.getElementById('rSwapA').value);
     const b = parseInt(document.getElementById('rSwapB').value);
-    let {A, I} = getMatrices();
-    swapRows(A, I, a, b);
-    writeBack(A, I);
-    setNarr(`Manual swap: R${a+1} ↔ R${b+1}`);
+    const M = getM();
+    swapRows(M, a, b);
+    writeBack(M);
+    setNarr(`Swapped R${a+1} ↔ R${b+1}`);
     stepState = null;
   });
   
   document.getElementById('rScaleBtn').addEventListener('click', () => {
     const i = parseInt(document.getElementById('rScale').value);
-    const k = parseFloat(document.getElementById('rScaleK').value || 1);
-    let {A, I} = getMatrices();
-    scaleRow(A, I, i, k);
-    writeBack(A, I);
-    setNarr(`Manual scale: R${i+1} ← ${round(k,2)}·R${i+1}`);
-    stepState = null;
+    try {
+      const k = Frac.parse(document.getElementById('rScaleK').value);
+      if (k.isZero()) {
+        alert('Cannot scale by zero!');
+        return;
+      }
+      const M = getM();
+      scaleRow(M, i, k);
+      writeBack(M);
+      setNarr(`Scaled R${i+1} by ${k.toString()}`);
+      stepState = null;
+    } catch(e) {
+      alert('Invalid fraction format. Use integers or fractions like 1/2.');
+    }
   });
   
   document.getElementById('rAddBtn').addEventListener('click', () => {
     const dest = parseInt(document.getElementById('rAddDest').value);
     const src = parseInt(document.getElementById('rAddSrc').value);
-    const k = parseFloat(document.getElementById('rAddK').value || 0);
-    let {A, I} = getMatrices();
-    addRow(A, I, dest, src, k);
-    writeBack(A, I);
-    setNarr(`Manual operation: R${dest+1} ← R${dest+1} + ${round(k,2)}·R${src+1}`);
-    stepState = null;
+    try {
+      const k = Frac.parse(document.getElementById('rAddK').value);
+      const M = getM();
+      addRow(M, dest, src, k);
+      writeBack(M);
+      setNarr(`R${dest+1} ← R${dest+1} + ${k.toString()}·R${src+1}`);
+      stepState = null;
+    } catch(e) {
+      alert('Invalid fraction format. Use integers or fractions like 1/2.');
+    }
   });
   
   createGrid();
